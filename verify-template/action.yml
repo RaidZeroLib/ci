@@ -1,0 +1,39 @@
+name: Verify PROS template
+description: Check that a PROS template applies to and builds in a new project
+
+inputs:
+  template:
+    description: Path to the template zip, such as the path output of build-template.
+    required: true
+  working-directory:
+    description: Folder that files are relative to.
+    required: false
+    default: .
+  files:
+    description: >-
+      Newline-separated files, relative to working-directory, copied into the new project at the same paths before it is
+      built. Defaults to building the new project's own main.cpp.
+    required: false
+  kernel:
+    description: >-
+      Kernel for the new project: a version such as 4.2.3, or latest. Defaults to the oldest kernel the template
+      supports.
+    required: false
+
+outputs:
+  kernel:
+    description: Kernel version the template was checked against
+    value: ${{ steps.verify.outputs.kernel }}
+
+runs:
+  using: composite
+  steps:
+    - name: Verify template
+      id: verify
+      shell: bash
+      env:
+        VERIFY_TEMPLATE_TEMPLATE: ${{ inputs.template }}
+        VERIFY_TEMPLATE_WORKING_DIRECTORY: ${{ inputs.working-directory }}
+        VERIFY_TEMPLATE_FILES: ${{ inputs.files }}
+        VERIFY_TEMPLATE_KERNEL: ${{ inputs.kernel }}
+      run: PYTHONPATH="$GITHUB_ACTION_PATH/.." python3 "$GITHUB_ACTION_PATH/verify_template.py"

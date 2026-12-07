@@ -8,6 +8,7 @@ Composable GitHub Actions for PROS projects.
 | --- | --- |
 | [`setup-pros`](setup-pros/README.md) | Install the PROS CLI and Arm GNU toolchain on Linux x64. |
 | [`build-template`](build-template/README.md) | Build a PROS template with `pros make template`. |
+| [`verify-template`](verify-template/README.md) | Check that a PROS template applies to and builds in a new project. |
 
 ## Versioning
 

@@ -1,0 +1,111 @@
+name: verify-template test
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths:
+      - 'verify-template/**'
+      - 'common/**'
+      - 'tests/**'
+      - '.github/workflows/verify-template-test.yml'
+  pull_request:
+    paths:
+      - 'verify-template/**'
+      - 'common/**'
+      - 'tests/**'
+      - '.github/workflows/verify-template-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-template:
+    name: ${{ matrix.case }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: Files and default kernel
+            files: src/main.cpp
+            expect: success
+          - case: No files
+            expect: success
+          - case: Latest kernel
+            files: src/main.cpp
+            kernel: latest
+            expect: success
+          - case: Kernel older than the template supports
+            files: src/main.cpp
+            kernel: 4.1.1
+            expect: failure
+          - case: Kernel that does not exist
+            kernel: 9.9.9
+            expect: failure
+          - case: Missing file
+            files: src/missing.cpp
+            expect: failure
+          - case: Header missing from template
+            overlay: missing-header
+            files: src/main.cpp
+            expect: failure
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./setup-pros
+
+      - name: Create fixture project
+        run: tests/make-fixture.sh "$RUNNER_TEMP/fixture" ${{ matrix.overlay }}
+
+      - uses: ./build-template
+        id: build
+        with:
+          working-directory: ${{ runner.temp }}/fixture
+          version: 0.0.0-test.1
+
+      - uses: ./verify-template
+        id: verify
+        continue-on-error: true
+        with:
+          template: ${{ steps.build.outputs.path }}
+          working-directory: ${{ runner.temp }}/fixture
+          files: ${{ matrix.files }}
+          kernel: ${{ matrix.kernel }}
+
+      - name: Check result
+        env:
+          OUTCOME: ${{ steps.verify.outcome }}
+          EXPECT: ${{ matrix.expect }}
+          KERNEL_INPUT: ${{ matrix.kernel }}
+          CHECKED_KERNEL: ${{ steps.verify.outputs.kernel }}
+          FIXTURE: ${{ runner.temp }}/fixture
+        run: |
+          if [ "$OUTCOME" != "$EXPECT" ]; then
+            echo "::error::Expected $EXPECT, got $OUTCOME"
+            exit 1
+          fi
+          if [ "$EXPECT" = success ] && [ -z "$KERNEL_INPUT" ]; then
+            # The default is the oldest kernel the template supports, which is the fixture's own kernel.
+            fixture_kernel=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["py/state"]["templates"]["kernel"]["version"])' "$FIXTURE/project.pros")
+            [ "$CHECKED_KERNEL" = "$fixture_kernel" ] \
+              || { echo "::error::Checked against kernel '$CHECKED_KERNEL', expected '$fixture_kernel'"; exit 1; }
+          fi
+
+  without-setup-pros:
+    name: Without setup-pros
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./verify-template
+        id: verify
+        continue-on-error: true
+        with:
+          template: missing.zip
+
+      - name: Check that it failed
+        env:
+          OUTCOME: ${{ steps.verify.outcome }}
+        run: '[ "$OUTCOME" = failure ] || { echo "::error::Expected failure, got $OUTCOME"; exit 1; }'

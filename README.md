@@ -6,6 +6,7 @@ Composable GitHub Actions for PROS projects.
 
 | Action | Description |
 | --- | --- |
+| [`setup-pros`](setup-pros/README.md) | Install the PROS CLI and Arm GNU toolchain on Linux x64. |
 
 ## Versioning
 

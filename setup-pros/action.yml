@@ -1,0 +1,50 @@
+name: Setup PROS
+description: Install the PROS CLI and Arm GNU toolchain for VEX development on Linux x64
+
+inputs:
+  pros_cli_version:
+    description: Exact PROS CLI release tag. Defaults to the latest release.
+    required: false
+  arm_toolchain_version:
+    description: Arm GNU toolchain version, such as 14.3.rel1 or 14.3.1. Defaults to the latest PROS toolchain release.
+    required: false
+
+outputs:
+  pros_cli_version:
+    description: Resolved PROS CLI release tag
+    value: ${{ steps.versions.outputs.pros_cli_version }}
+  arm_toolchain_version:
+    description: Resolved Arm GNU toolchain version
+    value: ${{ steps.versions.outputs.arm_toolchain_version }}
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve versions
+      id: versions
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PROS_CLI_VERSION: ${{ inputs.pros_cli_version }}
+        ARM_TOOLCHAIN_VERSION: ${{ inputs.arm_toolchain_version }}
+      run: python3 "$GITHUB_ACTION_PATH/setup_pros.py" resolve
+
+    - name: Install PROS CLI
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PROS_CLI_VERSION: ${{ steps.versions.outputs.pros_cli_version }}
+      run: python3 "$GITHUB_ACTION_PATH/setup_pros.py" install-cli
+
+    - name: Cache Arm GNU toolchain
+      uses: actions/cache@v6
+      with:
+        path: ${{ steps.versions.outputs.toolchain_dir }}
+        key: setup-pros-arm-gnu-${{ runner.os }}-${{ runner.arch }}-${{ steps.versions.outputs.arm_toolchain_version }}
+
+    - name: Install Arm GNU toolchain
+      shell: bash
+      env:
+        ARM_VERSION: ${{ steps.versions.outputs.arm_toolchain_version }}
+        TOOLCHAIN_DIR: ${{ steps.versions.outputs.toolchain_dir }}
+      run: python3 "$GITHUB_ACTION_PATH/setup_pros.py" install-toolchain

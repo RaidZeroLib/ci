@@ -6,10 +6,12 @@ on:
     tags: ['v*']
     paths:
       - 'setup-pros/**'
+      - 'common/**'
       - '.github/workflows/setup-pros-test.yml'
   pull_request:
     paths:
       - 'setup-pros/**'
+      - 'common/**'
       - '.github/workflows/setup-pros-test.yml'
   workflow_dispatch:
 

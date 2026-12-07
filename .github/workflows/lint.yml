@@ -1,0 +1,28 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Lint GitHub Actions workflows
+        uses: reviewdog/action-actionlint@v1.84.1
+        with:
+          reporter: github-annotations
+          filter_mode: nofilter
+          fail_level: any
+
+      - name: Lint Python
+        uses: astral-sh/ruff-action@v4.1.0
+
+      - name: Check Python formatting
+        run: ruff format --check .

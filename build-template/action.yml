@@ -1,0 +1,33 @@
+name: Build PROS template
+description: Build a PROS template with pros make template
+
+inputs:
+  working-directory:
+    description: Folder that contains the PROS project.
+    required: false
+    default: .
+  version:
+    description: Template version, passed to make as VERSION. Defaults to VERSION in the Makefile.
+    required: false
+
+outputs:
+  path:
+    description: Absolute path to the template zip
+    value: ${{ steps.build.outputs.path }}
+  name:
+    description: Template name, read from the built template
+    value: ${{ steps.build.outputs.name }}
+  version:
+    description: Template version, read from the built template
+    value: ${{ steps.build.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - name: Build template
+      id: build
+      shell: bash
+      env:
+        BUILD_TEMPLATE_WORKING_DIRECTORY: ${{ inputs.working-directory }}
+        BUILD_TEMPLATE_VERSION: ${{ inputs.version }}
+      run: PYTHONPATH="$GITHUB_ACTION_PATH/.." python3 "$GITHUB_ACTION_PATH/build_template.py"

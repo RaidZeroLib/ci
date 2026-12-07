@@ -1,0 +1,89 @@
+name: build-template test
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths:
+      - 'build-template/**'
+      - 'common/**'
+      - 'tests/**'
+      - '.github/workflows/build-template-test.yml'
+  pull_request:
+    paths:
+      - 'build-template/**'
+      - 'common/**'
+      - 'tests/**'
+      - '.github/workflows/build-template-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-template:
+    name: ${{ matrix.case }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: Version input
+            version: 0.0.0-test.1
+            expect: success
+            expect-version: 0.0.0-test.1
+          - case: Makefile version
+            expect: success
+            expect-version: 0.0.1
+          - case: Version with leading v
+            version: v1.0.0
+            expect: failure
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./setup-pros
+
+      - name: Create fixture project
+        run: tests/make-fixture.sh "$RUNNER_TEMP/fixture"
+
+      - uses: ./build-template
+        id: build
+        continue-on-error: true
+        with:
+          working-directory: ${{ runner.temp }}/fixture
+          version: ${{ matrix.version }}
+
+      - name: Check result
+        env:
+          OUTCOME: ${{ steps.build.outcome }}
+          EXPECT: ${{ matrix.expect }}
+          EXPECT_VERSION: ${{ matrix.expect-version }}
+          TEMPLATE_PATH: ${{ steps.build.outputs.path }}
+          TEMPLATE_NAME: ${{ steps.build.outputs.name }}
+          TEMPLATE_VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          if [ "$OUTCOME" != "$EXPECT" ]; then
+            echo "::error::Expected $EXPECT, got $OUTCOME"
+            exit 1
+          fi
+          if [ "$EXPECT" = success ]; then
+            [ "$TEMPLATE_NAME" = fixture ] || { echo "::error::name is '$TEMPLATE_NAME'"; exit 1; }
+            [ "$TEMPLATE_VERSION" = "$EXPECT_VERSION" ] || { echo "::error::version is '$TEMPLATE_VERSION'"; exit 1; }
+            [ "$(basename "$TEMPLATE_PATH")" = "fixture@$EXPECT_VERSION.zip" ] && [ -f "$TEMPLATE_PATH" ] \
+              || { echo "::error::path is '$TEMPLATE_PATH'"; exit 1; }
+          fi
+
+  without-setup-pros:
+    name: Without setup-pros
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./build-template
+        id: build
+        continue-on-error: true
+
+      - name: Check that it failed
+        env:
+          OUTCOME: ${{ steps.build.outcome }}
+        run: '[ "$OUTCOME" = failure ] || { echo "::error::Expected failure, got $OUTCOME"; exit 1; }'

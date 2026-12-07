@@ -1,0 +1,28 @@
+name: setup-pros test
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths:
+      - 'setup-pros/**'
+      - '.github/workflows/setup-pros-test.yml'
+  pull_request:
+    paths:
+      - 'setup-pros/**'
+      - '.github/workflows/setup-pros-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup-pros:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./setup-pros
+      - name: Verify tools are on PATH
+        run: |
+          pros --version
+          arm-none-eabi-gcc --version

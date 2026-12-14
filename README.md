@@ -14,7 +14,8 @@ such as `v1.0.0` for a fixed release, or `v1` for compatible updates.
 
 ## Development and releases
 
-The lint workflow runs actionlint and ruff.
+`pixi run lint` checks the workflows with actionlint and the shell in workflows and actions with shuck. The lint
+workflow runs it on pushes and pull requests.
 
 Each action has a `<action> test` workflow in `.github/workflows/<action>-test.yml`. It runs on pull requests that
 change the action's directory, or from the Actions tab.

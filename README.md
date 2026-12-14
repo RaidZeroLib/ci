@@ -25,9 +25,9 @@ workflow runs it on pushes and pull requests.
 Each action has a `<action> test` workflow in `.github/workflows/<action>-test.yml`. It runs on pull requests that
 change the action's directory, or from the Actions tab.
 
-To release, tag a tested commit as `vX.Y.Z` and move the major tag to it:
+To release, tag a tested commit as `vX.Y.Z` or create the release on GitHub. The release workflow then moves the major
+tag, such as `v1`, to it.
 
 ```sh
-git tag v1.2.0 && git tag -f v1 v1.2.0
-git push origin v1.2.0 && git push -f origin v1
+git tag v1.2.0 && git push origin v1.2.0
 ```

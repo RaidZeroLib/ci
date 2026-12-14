@@ -1,0 +1,19 @@
+name: Release
+
+on:
+  push:
+    # Releases only, so a prerelease leaves v1 alone
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+jobs:
+  major-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          major=${GITHUB_REF_NAME%%.*}
+          git tag -f "$major"
+          git push -f origin "$major"

@@ -1,12 +1,11 @@
 # RaidZeroLib CI
 
-Composable GitHub Actions for PROS projects.
+Composable GitHub Actions for V5 projects and libraries built with pixi.
 
 ## Actions
 
 | Action | Description |
 | --- | --- |
-| [`setup-pros`](setup-pros/README.md) | Install the PROS CLI and Arm GNU toolchain on Linux x64. |
 
 ## Versioning
 

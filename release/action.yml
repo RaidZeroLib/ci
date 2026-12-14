@@ -1,0 +1,42 @@
+name: Release
+description: Tag and make a GitHub release of the version in a recipe
+
+inputs:
+  recipe:
+    description: Folder with the recipe.yaml
+    required: false
+    default: recipe
+
+runs:
+  using: composite
+  steps:
+    - name: Read the recipe's version
+      id: version
+      shell: bash
+      env:
+        RECIPE: ${{ inputs.recipe }}
+      run: |
+        version=$(yq '.context.version // .package.version' "$RECIPE/recipe.yaml")
+        if [[ ! $version =~ ^[0-9]+(\.[0-9]+)*((a|b|rc)[0-9]+)?$ ]]; then
+          echo "::error::$RECIPE/recipe.yaml needs a version like 1.2.0, 1.3.0a1, 1.3.0b2 or 1.3.0rc1, not '$version'"
+          exit 1
+        fi
+
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "prerelease=${BASH_REMATCH[2]:+true}" >> "$GITHUB_OUTPUT"
+
+    - name: Release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: v${{ steps.version.outputs.version }}
+        PRERELEASE: ${{ steps.version.outputs.prerelease }}
+      run: |
+        options=()
+        if [[ -n $PRERELEASE ]]; then options=(--prerelease --latest=false); fi
+
+        if gh release view "$TAG" > /dev/null 2>&1; then
+          echo "$TAG is already released"
+        else
+          gh release create "$TAG" --target "$GITHUB_SHA" --generate-notes "${options[@]}"
+        fi

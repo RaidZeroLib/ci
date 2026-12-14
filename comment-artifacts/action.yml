@@ -84,7 +84,7 @@ runs:
 
     - name: Post the comment
       if: steps.comment.outputs.body
-      uses: marocchino/sticky-pull-request-comment@v3.0.5
+      uses: marocchino/sticky-pull-request-comment@v4.0.0
       with:
         header: comment-artifacts
         path: ${{ steps.comment.outputs.body }}

@@ -31,6 +31,7 @@ runs:
         CHANNELS: ${{ inputs.channels }}
         RATTLER_BUILD_VERSION: ${{ inputs.rattler-build-version }}
         RUN: ${{ github.run_number }}
+        RATTLER_BUILD_ENABLE_GITHUB_INTEGRATION: 'true'
       run: |
         channel_args=()
         # shellcheck disable=SC2086 # CHANNELS is a list

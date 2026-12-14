@@ -1,0 +1,91 @@
+name: Comment artifacts
+description: Comment on a pull request with how to try the programs and packages its run uploaded
+
+runs:
+  using: composite
+  steps:
+    - name: Find the pull request
+      id: pr
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        PR: ${{ github.event.pull_request.number }}
+        HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+        HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      run: |
+        if [[ -n $PR ]]; then
+          echo "number=$PR" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        if [[ -z $HEAD_BRANCH ]]; then
+          echo "Not a pull request, so nothing to comment on"
+          exit 0
+        fi
+
+        # workflow_run lists no pull requests for forks, so find it by its branch
+        number=$(gh api --method GET "repos/$REPO/pulls" -f "head=$HEAD_OWNER:$HEAD_BRANCH" -f state=open \
+          --jq '.[0].number // empty')
+        if [[ -z $number ]]; then
+          echo "$HEAD_OWNER:$HEAD_BRANCH has no open pull request, so nothing to comment on"
+          exit 0
+        fi
+        echo "number=$number" >> "$GITHUB_OUTPUT"
+
+    - name: Write the comment
+      id: comment
+      if: steps.pr.outputs.number
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        PR: ${{ steps.pr.outputs.number }}
+        RUN_ID: ${{ github.event.workflow_run.id || github.run_id }}
+        RUN_NUMBER: ${{ github.event.workflow_run.run_number || github.run_number }}
+        SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+      run: |
+        run_url=$GITHUB_SERVER_URL/$REPO/actions/runs/$RUN_ID
+        artifacts=$(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --paginate \
+          --jq '.artifacts[] | [.id, .name, .expires_at] | @tsv')
+        if [[ -z $artifacts ]]; then
+          echo "The run uploaded no artifacts, so nothing to comment"
+          exit 0
+        fi
+
+        body=$RUNNER_TEMP/comment.md
+        {
+          echo "### Try this pull request"
+          echo
+          echo "Built from ${SHA:0:7} in [run $RUN_NUMBER]($run_url)."
+          while IFS=$'\t' read -r id name expires; do
+            name=${name//[^A-Za-z0-9._-]/_}
+            echo
+            echo "**[$name]($run_url/artifacts/$id)**, until $(date -d "$expires" '+%b %-d')"
+            echo
+            # The build actions put the kind of artifact in its name
+            case $name in
+              *-packages-*)
+                echo "1. Unzip it into your project as \`test-channel/\`."
+                echo "2. Put \`\"./test-channel\"\` first in \`channels\` in your \`pixi.toml\`,"
+                echo "   and run \`pixi update\`. Don't commit \`pixi.lock\` while it points there."
+                echo "3. To go back, remove it from \`channels\` and run \`pixi update\` again."
+                ;;
+              *-program-*)
+                echo "1. Unzip it. The \`.elf\` is for decoding crash backtraces from this build."
+                echo "2. With the brain or controller plugged in, upload the \`.bin\` to slot 1, replacing what's there:"
+                echo "   \`\`\`"
+                echo "   rz upload <file>.bin"
+                echo "   \`\`\`"
+                ;;
+            esac
+          done <<< "$artifacts"
+        } > "$body"
+        echo "body=$body" >> "$GITHUB_OUTPUT"
+
+    - name: Post the comment
+      if: steps.comment.outputs.body
+      uses: marocchino/sticky-pull-request-comment@v3.0.5
+      with:
+        header: comment-artifacts
+        path: ${{ steps.comment.outputs.body }}
+        number_force: ${{ steps.pr.outputs.number }}

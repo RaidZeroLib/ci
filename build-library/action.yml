@@ -1,0 +1,72 @@
+name: Build library
+description: Build a library's packages and run its recipe's tests, and upload them to try
+
+inputs:
+  recipe:
+    description: Folder with the recipe.yaml
+    required: false
+    default: recipe
+  channels:
+    description: Channels the recipe's dependencies come from, in order, separated by spaces
+    required: false
+    default: https://prefix.dev/ryan4253/raidzerolib https://prefix.dev/conda-forge
+  rattler-build-version:
+    description: rattler-build version to build with
+    required: false
+    default: 0.81.*
+
+runs:
+  using: composite
+  steps:
+    - uses: prefix-dev/setup-pixi@v0.11.3
+      with:
+        run-install: false
+
+    - uses: $/cache-rz-pros
+
+    - name: Build and test the packages
+      shell: bash
+      env:
+        RECIPE: ${{ inputs.recipe }}
+        CHANNELS: ${{ inputs.channels }}
+        RATTLER_BUILD_VERSION: ${{ inputs.rattler-build-version }}
+        RUN: ${{ github.run_number }}
+      run: |
+        channel_args=()
+        # shellcheck disable=SC2086 # CHANNELS is a list
+        for channel in $CHANNELS; do channel_args+=(--channel "$channel"); done
+
+        echo "::add-matcher::$GITHUB_ACTION_PATH/../.github/matchers/gcc.json"
+        trap 'echo "::remove-matcher owner=gcc::"' EXIT
+
+        # The recipe's tests compile the library in a temporary folder, which the log calls $PREFIX.
+        # The matcher needs paths in the repository, so sed changes the paths in the log.
+        # shellcheck disable=SC2016 # rattler-build's log names the folders $SRC_DIR and $PREFIX
+        pixi exec --spec "rattler-build==$RATTLER_BUILD_VERSION" -- \
+          rattler-build build --recipe "$RECIPE" --output-dir output --build-num "$RUN" --log-style plain \
+          "${channel_args[@]}" 2>&1 \
+          | sed -E 's#^\$SRC_DIR/##; s#^\$PREFIX/share/[^/]+/##; s#^\$PREFIX/include/#include/#'
+
+    - name: Name the artifact
+      id: artifact
+      shell: bash
+      env:
+        RECIPE: ${{ inputs.recipe }}
+        REPOSITORY: ${{ github.event.repository.name }}
+        PR: ${{ github.event.pull_request.number }}
+        BRANCH: ${{ github.ref_name }}
+        RUN: ${{ github.run_number }}
+      run: |
+        name=$(yq '.recipe.name // .package.name' "$RECIPE/recipe.yaml")
+        if [[ -z "$name" || "$name" == null || "$name" == *'$'\{\{* ]]; then name=$REPOSITORY; fi
+        if [[ -n $PR ]]; then from="pr$PR"; else from=${BRANCH//\//-}; fi
+        echo "name=$name-packages-$from-$RUN" >> "$GITHUB_OUTPUT"
+
+    - name: Upload the packages
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ steps.artifact.outputs.name }}
+        path: |
+          output/*/*.conda
+          output/*/repodata.json
+        if-no-files-found: error

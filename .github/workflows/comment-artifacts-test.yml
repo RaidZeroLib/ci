@@ -5,6 +5,7 @@ on:
     paths:
       - 'comment-artifacts/**'
       - '.github/workflows/comment-artifacts-test.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,12 +21,12 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: test-packages-pr${{ github.event.pull_request.number }}-${{ github.run_number }}
+          name: test-packages-${{ github.run_number }}
           path: packages
 
       - uses: actions/upload-artifact@v7
         with:
-          name: test-program-pr${{ github.event.pull_request.number }}-${{ github.run_number }}
+          name: test-program-${{ github.run_number }}
           path: program
 
   comment-artifacts:

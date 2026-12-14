@@ -1,0 +1,46 @@
+name: Build program
+description: Build a V5 program with pixi run build, and upload its .bin and .elf to try
+
+inputs:
+  upload-artifact:
+    description: Upload the program's .bin and .elf as an artifact.
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - uses: prefix-dev/setup-pixi@v0.11.3
+      with:
+        cache: true
+
+    - uses: $/cache-rz-pros
+
+    - name: Build
+      shell: bash
+      run: |
+        echo "::add-matcher::$GITHUB_ACTION_PATH/../.github/matchers/gcc.json"
+        trap 'echo "::remove-matcher owner=gcc::"' EXIT
+        pixi run build
+
+    - name: Name the artifact
+      id: artifact
+      if: inputs.upload-artifact == 'true'
+      shell: bash
+      env:
+        REPOSITORY: ${{ github.event.repository.name }}
+        PR: ${{ github.event.pull_request.number }}
+        BRANCH: ${{ github.ref_name }}
+        RUN: ${{ github.run_number }}
+      run: |
+        if [[ -n $PR ]]; then from="pr$PR"; else from=${BRANCH//\//-}; fi
+        echo "name=$REPOSITORY-program-$from-$RUN" >> "$GITHUB_OUTPUT"
+
+    - if: inputs.upload-artifact == 'true'
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ steps.artifact.outputs.name }}
+        path: |
+          build/*/*.bin
+          build/*/*.elf
+        if-no-files-found: error

@@ -70,7 +70,7 @@ runs:
                 echo "1. Unzip it. The \`.elf\` is for decoding crash backtraces from this build."
                 echo "2. With the brain or controller plugged in, upload the \`.bin\`:"
                 echo "   \`\`\`"
-                echo "   rz upload <file>.bin"
+                echo "   pixi v5 upload --file <file>.bin"
                 echo "   \`\`\`"
                 ;;
             esac

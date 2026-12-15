@@ -1,5 +1,5 @@
-name: Build library
-description: Build a library's packages and run its recipe's tests, and upload them to try
+name: Build package
+description: Build a recipe's packages and run its tests, and upload them to try
 
 inputs:
   recipe:

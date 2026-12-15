@@ -4,7 +4,7 @@ Posts one comment on a pull request with download links and expiration dates for
 update the same comment.
 
 The comment also explains how to upload a program from [`build-program`](../build-program/README.md) to a brain or try
-packages from [`build-library`](../build-library/README.md) in a project.
+packages from [`build-package`](../build-package/README.md) in a project.
 
 ## Setup
 

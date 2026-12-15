@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: RaidZeroLib/ci/build-library@v1
+      - uses: RaidZeroLib/ci/build-package@v1
 
   release:
     needs: [library]

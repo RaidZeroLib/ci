@@ -11,7 +11,7 @@ steps:
     with:
       cache: true
   - uses: RaidZeroLib/ci/cache-rz-pros@v1
-  - run: pixi run build
+  - run: pixi run -e pros v5-cmake build
 ```
 
 ## Inputs

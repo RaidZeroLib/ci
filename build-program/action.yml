@@ -1,7 +1,10 @@
 name: Build program
-description: Build a V5 program with pixi run build, and upload its .bin and .elf to try
+description: Build a V5 program with v5-cmake build, and upload its .bin and .elf to try
 
 inputs:
+  environment:
+    description: The Pixi environment containing the V5 toolchain.
+    required: true
   upload-artifact:
     description: Upload the program's .bin and .elf as an artifact.
     required: false
@@ -18,10 +21,12 @@ runs:
 
     - name: Build
       shell: bash
+      env:
+        V5_ENVIRONMENT: ${{ inputs.environment }}
       run: |
         echo "::add-matcher::$GITHUB_ACTION_PATH/../.github/matchers/gcc.json"
         trap 'echo "::remove-matcher owner=gcc::"' EXIT
-        pixi run build
+        pixi run -e "$V5_ENVIRONMENT" v5-cmake build
 
     - name: Name the artifact
       id: artifact
@@ -41,6 +46,6 @@ runs:
       with:
         name: ${{ steps.artifact.outputs.name }}
         path: |
-          build/*/*.bin
-          build/*/*.elf
+          build/${{ inputs.environment }}/programs/*.bin
+          build/${{ inputs.environment }}/programs/*.elf
         if-no-files-found: error

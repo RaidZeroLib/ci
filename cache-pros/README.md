@@ -1,7 +1,7 @@
-# Cache rz-pros
+# Cache PROS
 
-Caches the PROS kernel and LVGL that `rz-pros` downloads the first time a project configures. The cache is kept for
-the `rz-pros` version in the project's `pixi.lock`, so changing other dependencies keeps it. A project without `rz-pros`
+Caches the PROS kernel and LVGL that `pros` downloads the first time a project configures. The cache is kept for
+the `pros` version in the project's `pixi.lock`, so changing other dependencies keeps it. A project without `pros`
 caches nothing.
 
 ```yaml
@@ -10,7 +10,7 @@ steps:
   - uses: prefix-dev/setup-pixi@v0.11.3
     with:
       cache: true
-  - uses: RaidZeroLib/ci/cache-rz-pros@v1
+  - uses: RaidZeroLib/ci/cache-pros@v2
   - run: pixi run -e pros v5-cmake build
 ```
 

@@ -6,7 +6,7 @@ Composable GitHub Actions for V5 projects and libraries built with pixi.
 
 | Action | Description |
 | --- | --- |
-| [`cache-rz-pros`](cache-rz-pros/README.md) | Cache the PROS kernel and LVGL that `rz-pros` downloads, for jobs that don't use `build-program`. |
+| [`cache-pros`](cache-pros/README.md) | Cache the PROS kernel and LVGL that `pros` downloads, for jobs that don't use `build-program`. |
 | [`build-program`](build-program/README.md) | Build a V5 program, and upload its `.bin` and `.elf` to try. |
 | [`build-package`](build-package/README.md) | Build a recipe's packages and run its tests, and upload them to try. |
 | [`comment-artifacts`](comment-artifacts/README.md) | Comment on a pull request with how to try what its run uploaded. |

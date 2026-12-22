@@ -17,7 +17,7 @@ runs:
       with:
         cache: true
 
-    - uses: $/cache-rz-pros
+    - uses: $/cache-pros
 
     - name: Build
       shell: bash

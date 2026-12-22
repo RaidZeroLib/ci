@@ -69,9 +69,9 @@ runs:
         RUN: ${{ github.run_number }}
       run: |
         name=$(yq '.recipe.name // .package.name' "$RECIPE/recipe.yaml")
-        if [[ -z "$name" || "$name" == null || "$name" == *'$'\{\{* ]]; then name=$REPOSITORY; fi
-        if [[ -n $PR ]]; then from="pr$PR"; else from=${BRANCH//\//-}; fi
-        echo "name=$name-packages-$from-$RUN" >> "$GITHUB_OUTPUT"
+        if [[ $name == null || ! $name =~ ^[A-Za-z0-9_.-]+$ ]]; then name=$REPOSITORY; fi
+        if [[ -n $PR ]]; then from="pr$PR"; else from=${BRANCH//[^A-Za-z0-9_.-]/-}; fi
+        echo "name=v5-package-$name-$from-$RUN" >> "$GITHUB_OUTPUT"
 
     - name: Upload the packages
       if: inputs.upload-artifact == 'true'

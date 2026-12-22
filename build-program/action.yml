@@ -28,14 +28,18 @@ runs:
       shell: bash
       env:
         PROGRAM: ${{ inputs.program }}
+        PR: ${{ github.event.pull_request.number }}
+        BRANCH: ${{ github.ref_name }}
+        RUN: ${{ github.run_number }}
       run: |
         echo "::add-matcher::$GITHUB_ACTION_PATH/../.github/matchers/gcc.json"
         trap 'echo "::remove-matcher owner=gcc::"' EXIT
         pixi v5 build -- "$PROGRAM"
+        if [[ -n $PR ]]; then from="pr$PR"; else from=${BRANCH//[^A-Za-z0-9_.-]/-}; fi
         pixi v5 programs --json |
-          jq -er --arg key "$PROGRAM" '
+          jq -er --arg key "$PROGRAM" --arg suffix "$from-$RUN" '
             .[] | select(.program == $key) |
-            "bin=\(.bin)", "elf=\(.elf)", "name=v5-program-\(.environment) \(.target).bin (\(.program | @uri))"
+            "bin=\(.bin)", "elf=\(.elf)", "name=v5-program-\(.program | @uri)-\($suffix)"
           ' >> "$GITHUB_OUTPUT"
 
     - if: inputs.upload-artifact == 'true'

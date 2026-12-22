@@ -1,0 +1,51 @@
+name: List artifacts
+description: Find the build's pull request and list its artifacts without downloading them
+
+outputs:
+  pr:
+    description: Open pull request number, empty if the build no longer matches its head.
+    value: ${{ steps.list.outputs.pr }}
+  sha:
+    description: Commit at the head of the build.
+    value: ${{ steps.list.outputs.sha }}
+  run-url:
+    description: Link to the build run.
+    value: ${{ steps.list.outputs.run-url }}
+  artifacts:
+    description: JSON array of artifacts with id, name, url, expires_at and expired.
+    value: ${{ steps.list.outputs.artifacts }}
+
+runs:
+  using: composite
+  steps:
+    - name: Find the build and its artifacts
+      id: list
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        RUN_ID: ${{ github.event.workflow_run.id || github.run_id }}
+        SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha || github.sha }}
+        PR: ${{ github.event.pull_request.number }}
+        EVENT: ${{ github.event.workflow_run.event || github.event_name }}
+        HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+        HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      run: |
+        run_url=$GITHUB_SERVER_URL/$REPO/actions/runs/$RUN_ID
+
+        # Fork builds can have an empty workflow_run.pull_requests array.
+        if [[ $EVENT == pull_request && -z $PR && -n $HEAD_OWNER && -n $HEAD_BRANCH ]]; then
+          PR=$(gh api --method GET "repos/$REPO/pulls" -f "head=$HEAD_OWNER:$HEAD_BRANCH" -f state=open --paginate |
+            jq -sr --arg sha "$SHA" '[.[][] | select(.head.sha == $sha)] | if length == 1 then .[0].number else empty end')
+        fi
+
+        artifacts=$(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --paginate |
+          jq -sc --arg run "$run_url" '[.[].artifacts[] |
+            {id, name, url: ($run + "/artifacts/" + (.id | tostring)), expires_at, expired}]')
+
+        {
+          echo "pr=$PR"
+          echo "sha=$SHA"
+          echo "run-url=$run_url"
+          echo "artifacts=$artifacts"
+        } >> "$GITHUB_OUTPUT"

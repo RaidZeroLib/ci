@@ -1,6 +1,6 @@
 # Setup V5
 
-Makes pixi and pixi v5 available to subsequent steps in the job.
+Makes `pixi` and `pixi v5` available to subsequent steps in the job.
 
 ## Example
 

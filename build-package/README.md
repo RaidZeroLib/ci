@@ -6,8 +6,8 @@ Compiler errors and warnings show as annotations on the lines they are about.
 It uploads the packages as an artifact that is a channel named after the recipe, where it came from and the run 
 (e.g. `raidzerolib-packages-pr12-57`).
 
-Needs only pixi, which it sets up. When the repository's `pixi.lock` has `rz-pros`, it also caches the PROS kernel and
-LVGL that `rz-pros` downloads, with [`cache-rz-pros`](../cache-rz-pros/README.md).
+Needs only pixi, which it sets up. When the repository's `pixi.lock` has `pros`, it also caches the PROS kernel and
+LVGL that `pros` downloads, with [`cache-pros`](../cache-pros/README.md).
 
 ```yaml
 steps:

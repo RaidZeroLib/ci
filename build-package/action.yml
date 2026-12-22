@@ -22,7 +22,7 @@ runs:
       with:
         run-install: false
 
-    - uses: $/cache-rz-pros
+    - uses: $/cache-pros
 
     - name: Build and test the packages
       shell: bash

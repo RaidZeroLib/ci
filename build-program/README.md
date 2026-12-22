@@ -4,8 +4,8 @@ Builds a V5 program with `pixi run -e <environment> v5-cmake build` and uploads 
 from and the run, such as `RaidZeroLib-program-pr12-57`. Compiler errors and warnings show as annotations on the lines
 they are about.
 
-Needs only pixi, which it sets up. When the project uses `rz-pros`, it also caches the PROS kernel and LVGL that
-`rz-pros` downloads, with [`cache-rz-pros`](../cache-rz-pros/README.md).
+Needs only pixi, which it sets up. When the project uses `pros`, it also caches the PROS kernel and LVGL that
+`pros` downloads, with [`cache-pros`](../cache-pros/README.md).
 
 ```yaml
 steps:

@@ -1,0 +1,31 @@
+name: Cache PROS
+description: Cache the PROS kernel and LVGL that pros downloads, for the pros version in pixi.lock
+
+inputs:
+  lockfile:
+    description: The project's pixi.lock
+    required: false
+    default: pixi.lock
+
+runs:
+  using: composite
+  steps:
+    - name: Find pros in the lockfile
+      id: pros
+      shell: bash
+      env:
+        LOCKFILE: ${{ inputs.lockfile }}
+      run: |
+        key=$({ grep -o '/pros-[0-9][^/]*\.conda' "$LOCKFILE" || true; } | sort -u | sed 's|^/||; s/\.conda$//' | paste -sd+)
+        if [[ -z $key ]]; then
+          echo "$LOCKFILE has no pros, so there is nothing to cache"
+        fi
+        echo "key=$key" >> "$GITHUB_OUTPUT"
+        echo "path=${XDG_CACHE_HOME:-$HOME/.cache}/rz/pros" >> "$GITHUB_OUTPUT"
+
+    - if: steps.pros.outputs.key
+      uses: actions/cache@v6
+      with:
+        path: ${{ steps.pros.outputs.path }}
+        key: ${{ steps.pros.outputs.key }}
+        restore-keys: pros-

@@ -1,51 +1,48 @@
 name: Build program
-description: Build a V5 program with v5-cmake build, and upload its .bin and .elf to try
+description: Build one registered V5 program and optionally upload its BIN and ELF
 
 inputs:
-  environment:
-    description: The Pixi environment containing the V5 toolchain.
+  program:
+    description: Program key in the project's pixi.toml.
     required: true
   upload-artifact:
     description: Upload the program's .bin and .elf as an artifact.
     required: false
     default: "true"
 
+outputs:
+  bin:
+    description: Path to the BIN relative to the project root.
+    value: ${{ steps.build.outputs.bin }}
+  elf:
+    description: Path to the ELF relative to the project root.
+    value: ${{ steps.build.outputs.elf }}
+
 runs:
   using: composite
   steps:
-    - uses: prefix-dev/setup-pixi@v0.11.3
-      with:
-        cache: true
+    - uses: $/setup-v5
 
-    - uses: $/cache-pros
-
-    - name: Build
+    - name: Build the program
+      id: build
       shell: bash
       env:
-        V5_ENVIRONMENT: ${{ inputs.environment }}
+        PROGRAM: ${{ inputs.program }}
       run: |
         echo "::add-matcher::$GITHUB_ACTION_PATH/../.github/matchers/gcc.json"
         trap 'echo "::remove-matcher owner=gcc::"' EXIT
-        pixi run -e "$V5_ENVIRONMENT" v5-cmake build
-
-    - name: Name the artifact
-      id: artifact
-      if: inputs.upload-artifact == 'true'
-      shell: bash
-      env:
-        REPOSITORY: ${{ github.event.repository.name }}
-        PR: ${{ github.event.pull_request.number }}
-        BRANCH: ${{ github.ref_name }}
-        RUN: ${{ github.run_number }}
-      run: |
-        if [[ -n $PR ]]; then from="pr$PR"; else from=${BRANCH//\//-}; fi
-        echo "name=$REPOSITORY-program-$from-$RUN" >> "$GITHUB_OUTPUT"
+        pixi v5 build -- "$PROGRAM"
+        pixi v5 programs --json |
+          jq -er --arg key "$PROGRAM" '
+            .[] | select(.program == $key) |
+            "bin=\(.bin)", "elf=\(.elf)", "name=v5-program-\(.environment) \(.target).bin (\(.program | @uri))"
+          ' >> "$GITHUB_OUTPUT"
 
     - if: inputs.upload-artifact == 'true'
       uses: actions/upload-artifact@v7
       with:
-        name: ${{ steps.artifact.outputs.name }}
+        name: ${{ steps.build.outputs.name }}
         path: |
-          build/${{ inputs.environment }}/programs/*.bin
-          build/${{ inputs.environment }}/programs/*.elf
+          ${{ steps.build.outputs.bin }}
+          ${{ steps.build.outputs.elf }}
         if-no-files-found: error

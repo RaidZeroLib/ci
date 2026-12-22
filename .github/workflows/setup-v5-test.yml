@@ -1,0 +1,47 @@
+name: Setup V5 test
+
+on:
+  pull_request:
+    paths:
+      - 'setup-v5/**'
+      - 'build-program/**'
+      - 'cache-pros/**'
+      - '.github/workflows/setup-v5-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: ci
+
+      - uses: ./ci/setup-v5
+      - uses: ./ci/setup-v5
+
+      - name: Check tool isolation and create a project
+        run: |
+          test "$(command -v pixi)" = "$RUNNER_TEMP/setup-v5/bin/pixi"
+          test "$(command -v pixi-v5)" = "$RUNNER_TEMP/setup-v5/bin/pixi-v5"
+          pixi v5 --version
+          pixi v5 new project "$RUNNER_TEMP/Robot"
+          rsync -a --exclude=.pixi --exclude=build "$RUNNER_TEMP/Robot/" .
+          pixi v5 programs --json | jq -e 'any(.[]; .program == "Robot")'
+
+      - uses: ./ci/build-program
+        id: build
+        with:
+          program: Robot
+          upload-artifact: false
+
+      - name: Check the program files
+        env:
+          BIN: ${{ steps.build.outputs.bin }}
+          ELF: ${{ steps.build.outputs.elf }}
+        run: |
+          test -s "$BIN"
+          test -s "$ELF"

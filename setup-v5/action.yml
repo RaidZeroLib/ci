@@ -1,0 +1,24 @@
+name: Setup V5
+description: Make Pixi and the V5 CLI available for the rest of the job
+
+runs:
+  using: composite
+  steps:
+    - uses: prefix-dev/setup-pixi@v0.11.3
+      if: env.SETUP_V5_DONE != 'true'
+      env:
+        PIXI_HOME: ${{ runner.temp }}/setup-v5
+      with:
+        pixi-bin-path: ${{ runner.temp }}/setup-v5/bin/pixi
+        run-install: false
+        global-environments: >-
+          -c https://prefix.dev/ryan4253/raidzerolib -c conda-forge
+          pixi-v5==0.1.*
+
+    - uses: $/cache-pros
+      if: env.SETUP_V5_DONE != 'true' && hashFiles('pixi.lock') != ''
+
+    - name: Mark V5 setup complete
+      if: env.SETUP_V5_DONE != 'true'
+      shell: bash
+      run: echo "SETUP_V5_DONE=true" >> "$GITHUB_ENV"

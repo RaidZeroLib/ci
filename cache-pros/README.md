@@ -1,8 +1,9 @@
 # Cache PROS
 
-Caches the PROS kernel and LVGL that `pros` downloads the first time a project configures. The cache is kept for
-the `pros` version in the project's `pixi.lock`, so changing other dependencies keeps it. A project without `pros`
-caches nothing.
+Caches the PROS kernel and LVGL downloads based on the `pros` package in `pixi.lock`. Skips caching if the lockfile has
+no `pros` package.
+
+## Example
 
 ```yaml
 steps:
@@ -18,4 +19,4 @@ steps:
 
 | Input | Default | Description |
 | --- | --- | --- |
-| `lockfile` | `pixi.lock` | The project's `pixi.lock` |
+| `lockfile` | `pixi.lock` | Path to the Pixi lockfile. |

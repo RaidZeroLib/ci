@@ -1,0 +1,74 @@
+name: Preview V5
+description: Preview V5 programs and library channels on a pull request
+
+runs:
+  using: composite
+  steps:
+    - uses: $/list-artifacts
+      id: build
+
+    - name: Write the comment
+      id: comment
+      if: steps.build.outputs.pr
+      shell: bash
+      env:
+        ARTIFACTS: ${{ steps.build.outputs.artifacts }}
+        RUN_URL: ${{ steps.build.outputs.run-url }}
+        SHA: ${{ steps.build.outputs.sha }}
+        PR: ${{ steps.build.outputs.pr }}
+        RUN: ${{ github.event.workflow_run.run_number || github.run_number }}
+      run: |
+        rows() {
+          jq -r --arg prefix "v5-$1-" --arg suffix "-pr$PR-$RUN" '
+            sort_by(.name)[] | select(.expired == false) |
+            select(.name | startswith($prefix) and endswith($suffix)) |
+            (.name | ltrimstr($prefix) | rtrimstr($suffix)) as $name |
+            select($name | test("^[A-Za-z0-9_.%~-]+\\z")) |
+            "| `\($name)` | [Download](\(.url)) | \(.expires_at[0:10]) |"
+          ' <<< "$ARTIFACTS"
+        }
+
+        programs=$(rows program)
+        packages=$(rows package)
+        if [[ -z $programs && -z $packages ]]; then exit 0; fi
+
+        body=$RUNNER_TEMP/comment.md
+        {
+          echo "### V5 Preview"
+          echo
+          echo "Built from \`${SHA:0:7}\` · [Build #$RUN]($RUN_URL)"
+          if [[ -n $programs ]]; then
+            echo
+            echo "#### Programs"
+            echo
+            echo "| Program | Archive | Expires (UTC) |"
+            echo "| --- | --- | --- |"
+            echo "$programs"
+            echo
+            echo "Unzip the archive and replace \`<filename>.bin\` with the included binary's name."
+            echo
+            echo "\`pixi v5 upload --file <filename>.bin\`"
+          fi
+          if [[ -n $packages ]]; then
+            echo
+            echo "#### Packages"
+            echo
+            echo "| Recipe | Channel | Expires (UTC) |"
+            echo "| --- | --- | --- |"
+            echo "$packages"
+            echo
+            echo "1. Unzip each channel into a separate folder in your project."
+            echo "2. Add each folder (e.g. \`\"./test-channel\"\`) first in \`channels\` in \`pixi.toml\`."
+            echo "3. Run \`pixi update\` for existing dependencies or \`pixi add <package>\` for a new one."
+            echo "4. Restore your original \`pixi.toml\` and \`pixi.lock\` after testing."
+          fi
+        } > "$body"
+        echo "body=$body" >> "$GITHUB_OUTPUT"
+
+    - name: Post the comment
+      if: steps.comment.outputs.body
+      uses: marocchino/sticky-pull-request-comment@v4.0.2
+      with:
+        header: preview-v5
+        path: ${{ steps.comment.outputs.body }}
+        number_force: ${{ steps.build.outputs.pr }}

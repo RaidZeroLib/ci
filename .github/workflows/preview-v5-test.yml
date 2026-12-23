@@ -1,0 +1,67 @@
+name: preview-v5 test
+
+on:
+  pull_request:
+    paths:
+      - 'preview-v5/**'
+      - 'list-artifacts/**'
+      - '.github/workflows/preview-v5-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir -p packages/noarch program
+          echo '{}' > packages/noarch/repodata.json
+          touch program/test.bin program/test.elf
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: v5-package-test-lib-pr${{ github.event.pull_request.number || 1 }}-${{ github.run_number }}
+          path: packages
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: v5-program-competition-pr${{ github.event.pull_request.number || 1 }}-${{ github.run_number }}
+          path: program
+
+  list-artifacts:
+    needs: [artifacts]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./list-artifacts
+        id: list
+      - name: Check build metadata and both downloads
+        env:
+          ARTIFACTS: ${{ steps.list.outputs.artifacts }}
+          RUN_URL: ${{ steps.list.outputs.run-url }}
+          PR: ${{ steps.list.outputs.pr }}
+          EXPECTED_PR: ${{ github.event.pull_request.number }}
+        run: |
+          test "$PR" = "$EXPECTED_PR"
+          test "$RUN_URL" = "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          jq -e --arg run "$RUN_URL" --arg suffix "pr${PR:-1}-$GITHUB_RUN_NUMBER" '
+            (map(.name) | sort) == ["v5-package-test-lib-" + $suffix, "v5-program-competition-" + $suffix] and
+            all(.[]; .url == ($run + "/artifacts/" + (.id | tostring)) and .expires_at and .expired == false)
+          ' <<< "$ARTIFACTS"
+
+  preview-v5:
+    needs: [artifacts]
+    if: ${{ !github.event.pull_request.head.repo.fork }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./preview-v5

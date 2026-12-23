@@ -1,6 +1,6 @@
 # RaidZeroLib CI
 
-Composable GitHub Actions for V5 projects and libraries built with pixi.
+Composable GitHub Actions for V5 projects and libraries built with Pixi.
 
 ## Actions
 
@@ -10,7 +10,8 @@ Composable GitHub Actions for V5 projects and libraries built with pixi.
 | [`cache-pros`](cache-pros/README.md) | Cache PROS downloads for custom build workflows. |
 | [`build-program`](build-program/README.md) | Build a V5 program, and upload its `.bin` and `.elf` to try. |
 | [`build-package`](build-package/README.md) | Build a recipe's packages and run its tests, and upload them to try. |
-| [`comment-artifacts`](comment-artifacts/README.md) | Post download links and instructions on pull requests. |
+| [`list-artifacts`](list-artifacts/README.md) | Find the pull request and artifact links for a custom preview. |
+| [`preview-v5`](preview-v5/README.md) | Preview V5 programs and library channels on pull requests. |
 | [`release`](release/README.md) | Tag and make a GitHub release of a recipe's new version. |
 
 ## Versioning

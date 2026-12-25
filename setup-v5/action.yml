@@ -13,7 +13,7 @@ runs:
         run-install: false
         global-environments: >-
           -c https://prefix.dev/ryan4253/raidzerolib -c conda-forge
-          pixi-v5==0.1.*
+          pixi-v5==0.2.*
 
     - uses: $/cache-pros
       if: env.SETUP_V5_DONE != 'true' && hashFiles('pixi.lock') != ''

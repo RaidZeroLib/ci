@@ -21,7 +21,7 @@ runs:
           echo "$LOCKFILE has no pros, so there is nothing to cache"
         fi
         echo "key=$key" >> "$GITHUB_OUTPUT"
-        echo "path=${XDG_CACHE_HOME:-$HOME/.cache}/rz/pros" >> "$GITHUB_OUTPUT"
+        echo "path=${XDG_CACHE_HOME:-$HOME/.cache}/v5/pros" >> "$GITHUB_OUTPUT"
 
     - if: steps.pros.outputs.key
       uses: actions/cache@v6

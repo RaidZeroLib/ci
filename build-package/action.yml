@@ -33,7 +33,7 @@ runs:
       id: build
       shell: bash
       env:
-        RATTLER_BUILD_VERSION: "0.81.*"
+        RATTLER_BUILD_VERSION: "0.82.*"
         RECIPE: ${{ inputs.recipe }}
         CHANNELS: ${{ inputs.channels }}
         RUN: ${{ github.run_number }}
@@ -47,13 +47,18 @@ runs:
         trap 'echo "::remove-matcher owner=gcc::"' EXIT
 
         output_dir=output
-        # The recipe's tests compile the library in a temporary folder, which the log calls $PREFIX.
-        # The matcher needs paths in the repository, so sed changes the paths in the log.
-        # shellcheck disable=SC2016 # rattler-build's log names the folders $SRC_DIR and $PREFIX
+        # Map compiler diagnostics back to the repository. Rattler can log the
+        # test environment as either $PREFIX or $SRC_DIR_run_env.
+        # shellcheck disable=SC2016 # rattler-build prints $VAR on Unix and %VAR% on Windows
         pixi exec --spec "rattler-build==$RATTLER_BUILD_VERSION" -- \
           rattler-build build --recipe "$RECIPE" --output-dir "$output_dir" --build-num "$RUN" --log-style plain \
           "${channel_args[@]}" 2>&1 \
-          | sed -E 's#^\$SRC_DIR/##; s#^\$PREFIX/share/[^/]+/##; s#^\$PREFIX/include/#include/#'
+          | sed -E '
+              s#^(\$SRC_DIR|%SRC_DIR%)_run_env/#$PREFIX/#
+              s#^(\$SRC_DIR|%SRC_DIR%)/##
+              s#^(\$PREFIX|%PREFIX%)/share/[^/]+/##
+              s#^(\$PREFIX|%PREFIX%)/include/#include/#
+            '
 
         echo "output-dir=$output_dir" >> "$GITHUB_OUTPUT"
 
@@ -68,7 +73,7 @@ runs:
         BRANCH: ${{ github.ref_name }}
         RUN: ${{ github.run_number }}
       run: |
-        name=$(yq '.recipe.name // .package.name' "$RECIPE/recipe.yaml")
+        name=$(pixi exec --spec "go-yq==4.*" -- yq '.recipe.name // .package.name' "$RECIPE/recipe.yaml")
         if [[ $name == null || ! $name =~ ^[A-Za-z0-9_.-]+$ ]]; then name=$REPOSITORY; fi
         if [[ -n $PR ]]; then from="pr$PR"; else from=${BRANCH//[^A-Za-z0-9_.-]/-}; fi
         echo "name=v5-package-$name-$from-$RUN" >> "$GITHUB_OUTPUT"

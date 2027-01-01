@@ -76,7 +76,7 @@ runs:
         name=$(pixi exec --spec "go-yq==4.*" -- yq '.recipe.name // .package.name' "$RECIPE/recipe.yaml")
         if [[ $name == null || ! $name =~ ^[A-Za-z0-9_.-]+$ ]]; then name=$REPOSITORY; fi
         if [[ -n $PR ]]; then from="pr$PR"; else from=${BRANCH//[^A-Za-z0-9_.-]/-}; fi
-        echo "name=v5-package-$name-$from-$RUN" >> "$GITHUB_OUTPUT"
+        echo "name=v5-package-$name-$RUNNER_OS-$RUNNER_ARCH-$from-$RUN" >> "$GITHUB_OUTPUT"
 
     - name: Upload the packages
       if: inputs.upload-artifact == 'true'

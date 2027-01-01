@@ -20,11 +20,20 @@ runs:
       run: |
         rows() {
           jq -r --arg prefix "v5-$1-" --arg suffix "-pr$PR-$RUN" '
-            sort_by(.name)[] | select(.expired == false) |
-            select(.name | startswith($prefix) and endswith($suffix)) |
-            (.name | ltrimstr($prefix) | rtrimstr($suffix)) as $name |
-            select($name | test("^[A-Za-z0-9_.%~-]+\\z")) |
-            "| `\($name)` | [Download](\(.url)) | \(.expires_at[0:10]) |"
+            map(
+              select(.expired == false) |
+              select(.name | startswith($prefix) and endswith($suffix)) |
+              . + (.name | ltrimstr($prefix) | rtrimstr($suffix) |
+                capture("^(?<key>[A-Za-z0-9_.%~-]+)-(?<os>Linux|macOS|Windows)-(?<arch>[A-Za-z0-9]+)\\z"))
+            ) |
+            group_by(.key)[] |
+            (length == 1) as $single |
+            group_by(.expires_at[:10])[] |
+            (if $single then "[Download](\(.[0].url))"
+             else sort_by((.os | ascii_downcase), .arch) |
+               map("[\(.os) \(.arch | sub("^X"; "x"))](\(.url))") | join(" · ")
+             end) as $links |
+            "| `\(.[0].key)` | \($links) | \(.[0].expires_at[:10]) |"
           ' <<< "$ARTIFACTS"
         }
 

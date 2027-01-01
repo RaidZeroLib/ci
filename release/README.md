@@ -1,6 +1,7 @@
 # Release
 
-Creates a GitHub release and tag from the package version in `recipe.yaml`. Skips versions that already have a release.
+Creates a GitHub release and tag from the package version in `recipe.yaml`.
+Skips versions that already have a release.
 
 Alpha, beta and release candidate versions such as `1.3.0a1`, `1.3.0b2` and `1.3.0rc1` are marked as prereleases.
 

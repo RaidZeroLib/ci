@@ -1,5 +1,5 @@
 name: Release
-description: Create a GitHub release and tag from the recipe version
+description: Tag and make a GitHub release of a recipe's new version.
 
 inputs:
   recipe:
@@ -9,13 +9,13 @@ inputs:
 
 outputs:
   version:
-    description: Package version from the recipe.
+    description: Package version from the recipe, such as 0.1.3.
     value: ${{ steps.version.outputs.version }}
   tag:
-    description: Git tag for the package version.
+    description: Git tag for that version, such as v0.1.3.
     value: ${{ steps.version.outputs.tag }}
   created:
-    description: Whether this run created the release.
+    description: true if this run created the release, false if it already existed.
     value: ${{ steps.release.outputs.created }}
 
 runs:

@@ -1,5 +1,5 @@
 name: Preview V5
-description: Preview V5 programs and library channels on a pull request
+description: Preview V5 programs and library channels on pull requests.
 
 runs:
   using: composite

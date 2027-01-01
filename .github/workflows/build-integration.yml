@@ -1,0 +1,61 @@
+name: Build integration
+
+on:
+  pull_request:
+    paths:
+      - 'setup-v5/**'
+      - 'build-program/**'
+      - 'build-package/**'
+      - 'cache-pros/**'
+      - '.github/matchers/gcc.json'
+      - '.github/workflows/build-integration.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: ci
+
+      - uses: ./ci/setup-v5
+
+      - name: Create a PROS library and its example program
+        run: |
+          pixi v5 new library "$RUNNER_TEMP/Timer" --platform pros
+          tar -C "$RUNNER_TEMP/Timer" --exclude=.pixi --exclude=build -cf - . | tar -xf -
+
+      - uses: ./ci/build-package
+        id: package
+        with:
+          upload-artifact: false
+
+      - uses: ./ci/build-program
+        id: program
+        with:
+          program: Timer-example
+          upload-artifact: false
+
+      - name: Check the program files and package channel
+        env:
+          BIN: ${{ steps.program.outputs.bin }}
+          ELF: ${{ steps.program.outputs.elf }}
+          OUTPUT_DIR: ${{ steps.package.outputs.output-dir }}
+        run: |
+          test -s "$BIN"
+          test -s "$ELF"
+          channel="$OUTPUT_DIR/noarch"
+          package=$(jq -ej '."packages.conda" | to_entries[] | select(.value.name == "timer") | .key' "$channel/repodata.json")
+          test -s "$channel/$package"

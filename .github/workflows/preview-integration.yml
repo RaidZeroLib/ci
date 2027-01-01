@@ -1,11 +1,11 @@
-name: preview-v5 test
+name: Preview integration
 
 on:
   pull_request:
     paths:
       - 'preview-v5/**'
       - 'list-artifacts/**'
-      - '.github/workflows/preview-v5-test.yml'
+      - '.github/workflows/preview-integration.yml'
   workflow_dispatch:
 
 permissions:

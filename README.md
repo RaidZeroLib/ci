@@ -26,8 +26,8 @@ Use `pixi run format` to format the repo and `pixi run lint` to check your chang
 
 Checks and integration tests run as GitHub Actions workflows in [`.github/workflows/`](.github/workflows/).
 
-To release, tag a tested commit as `vX.Y.Z` or create the release on GitHub.
-The release workflow then moves the major tag, such as `v2`, to that commit.
+To release, tag a commit as `vX.Y.Z` or create the release on GitHub.
+The release workflow then moves the major tag to that commit.
 
 ```sh
 git tag v2.1.0 && git push origin v2.1.0

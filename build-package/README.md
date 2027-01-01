@@ -10,7 +10,7 @@ Builds and tests a package recipe and optionally uploads the resulting Pixi chan
 ```yaml
 steps:
   - uses: actions/checkout@v7
-  - uses: RaidZeroLib/ci/build-package@v2
+  - uses: RaidZeroLib/ci/build-package@v3
 ```
 
 ## Inputs

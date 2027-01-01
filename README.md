@@ -18,7 +18,7 @@ Composable GitHub Actions for V5 projects and libraries built with Pixi.
 
 Reference an action as `RaidZeroLib/ci/<action>@<ref>`.
 Tags cover every action in the repository.
-Use a full tag such as `v2.0.2` for a fixed release, or `v2` for compatible updates.
+Use a full tag such as `v3.0.0` for a fixed release, or `v3` for compatible updates.
 
 ## Development and releases
 
@@ -30,5 +30,5 @@ To release, tag a commit as `vX.Y.Z` or create the release on GitHub.
 The release workflow then moves the major tag to that commit.
 
 ```sh
-git tag v2.1.0 && git push origin v2.1.0
+git tag v3.1.0 && git push origin v3.1.0
 ```

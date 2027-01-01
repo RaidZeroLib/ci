@@ -39,5 +39,5 @@ jobs:
       actions: read
       pull-requests: write
     steps:
-      - uses: RaidZeroLib/ci/preview-v5@v2
+      - uses: RaidZeroLib/ci/preview-v5@v3
 ```

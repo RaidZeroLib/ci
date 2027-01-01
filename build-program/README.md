@@ -10,10 +10,10 @@ Builds a registered V5 program and optionally uploads its `.bin` and `.elf` file
 ```yaml
 steps:
   - uses: actions/checkout@v7
-  - uses: RaidZeroLib/ci/build-program@v2
+  - uses: RaidZeroLib/ci/build-program@v3
     with:
       program: competition
-  - uses: RaidZeroLib/ci/build-program@v2
+  - uses: RaidZeroLib/ci/build-program@v3
     with:
       program: skills
       upload-artifact: false

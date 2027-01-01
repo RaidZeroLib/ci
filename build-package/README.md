@@ -2,6 +2,9 @@
 
 Builds and tests a package recipe and optionally uploads the resulting Pixi channel.
 
+- Pull request builds use `v5-package-<recipe-name>-<os>-<arch>-pr<number>-<run-number>`.
+- Other builds use `v5-package-<recipe-name>-<os>-<arch>-<branch-or-tag>-<run-number>`.
+
 ## Example
 
 ```yaml

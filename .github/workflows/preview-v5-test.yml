@@ -22,12 +22,17 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: v5-package-test-lib-pr${{ github.event.pull_request.number || 1 }}-${{ github.run_number }}
+          name: v5-package-test-lib-Linux-X64-pr${{ github.event.pull_request.number || 1 }}-${{ github.run_number }}
           path: packages
 
       - uses: actions/upload-artifact@v7
         with:
-          name: v5-program-competition-pr${{ github.event.pull_request.number || 1 }}-${{ github.run_number }}
+          name: v5-package-test-lib-Windows-X64-pr${{ github.event.pull_request.number || 1 }}-${{ github.run_number }}
+          path: packages
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: v5-program-competition-Linux-X64-pr${{ github.event.pull_request.number || 1 }}-${{ github.run_number }}
           path: program
 
   list-artifacts:
@@ -40,7 +45,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./list-artifacts
         id: list
-      - name: Check build metadata and both downloads
+      - name: Check build metadata and downloads
         env:
           ARTIFACTS: ${{ steps.list.outputs.artifacts }}
           RUN_URL: ${{ steps.list.outputs.run-url }}
@@ -50,7 +55,11 @@ jobs:
           test "$PR" = "$EXPECTED_PR"
           test "$RUN_URL" = "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           jq -e --arg run "$RUN_URL" --arg suffix "pr${PR:-1}-$GITHUB_RUN_NUMBER" '
-            (map(.name) | sort) == ["v5-package-test-lib-" + $suffix, "v5-program-competition-" + $suffix] and
+            (map(.name) | sort) == [
+              "v5-package-test-lib-Linux-X64-" + $suffix,
+              "v5-package-test-lib-Windows-X64-" + $suffix,
+              "v5-program-competition-Linux-X64-" + $suffix
+            ] and
             all(.[]; .url == ($run + "/artifacts/" + (.id | tostring)) and .expires_at and .expired == false)
           ' <<< "$ARTIFACTS"
 

@@ -2,6 +2,9 @@
 
 Builds a registered V5 program and optionally uploads its `.bin` and `.elf` files.
 
+- Pull request builds use `v5-program-<program>-<os>-<arch>-pr<number>-<run-number>`.
+- Other builds use `v5-program-<program>-<os>-<arch>-<branch-or-tag>-<run-number>`.
+
 ## Example
 
 ```yaml

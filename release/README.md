@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: RaidZeroLib/ci/build-package@v2
+      - uses: RaidZeroLib/ci/build-package@v3
 
   release:
     needs: [library]
@@ -29,7 +29,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - uses: RaidZeroLib/ci/release@v2
+      - uses: RaidZeroLib/ci/release@v3
 ```
 
 ## Inputs

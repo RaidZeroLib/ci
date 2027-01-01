@@ -20,7 +20,7 @@ jobs:
       actions: read
       pull-requests: read
     steps:
-      - uses: RaidZeroLib/ci/list-artifacts@v2
+      - uses: RaidZeroLib/ci/list-artifacts@v3
         id: build
       - if: steps.build.outputs.pr
         env:

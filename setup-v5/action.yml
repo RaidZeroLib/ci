@@ -1,5 +1,5 @@
 name: Setup V5
-description: Make Pixi and the V5 CLI available for the rest of the job
+description: Install Pixi and the V5 CLI for custom workflows.
 
 runs:
   using: composite

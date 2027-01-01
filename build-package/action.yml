@@ -1,5 +1,5 @@
 name: Build package
-description: Build a recipe's packages and run its tests, and upload them to try
+description: Build and test a recipe's packages.
 
 inputs:
   recipe:
@@ -11,13 +11,13 @@ inputs:
     required: false
     default: https://prefix.dev/ryan4253/raidzerolib https://prefix.dev/conda-forge
   upload-artifact:
-    description: Upload the packages and channel metadata as an artifact.
+    description: Upload the channel.
     required: false
     default: "true"
 
 outputs:
   output-dir:
-    description: Path to the built Pixi channel relative to the project root.
+    description: Project relative path to the built Pixi channel.
     value: ${{ steps.build.outputs.output-dir }}
 
 runs:

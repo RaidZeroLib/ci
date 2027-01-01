@@ -1,18 +1,18 @@
 name: List artifacts
-description: Find the build's pull request and list its artifacts without downloading them
+description: List a workflow run's artifacts and identify its pull request.
 
 outputs:
   pr:
-    description: Open pull request number, empty if the build no longer matches its head.
+    description: Pull request number, or an empty string if no single pull request matches the workflow run.
     value: ${{ steps.list.outputs.pr }}
   sha:
-    description: Commit at the head of the build.
+    description: Head commit of the workflow run.
     value: ${{ steps.list.outputs.sha }}
   run-url:
-    description: Link to the build run.
+    description: Link to the workflow run.
     value: ${{ steps.list.outputs.run-url }}
   artifacts:
-    description: JSON array of artifacts with id, name, url, expires_at and expired.
+    description: JSON array of objects with id, name, url, expires_at and expired.
     value: ${{ steps.list.outputs.artifacts }}
 
 runs:

@@ -1,9 +1,9 @@
 name: Cache PROS
-description: Cache PROS kernel and LVGL downloads for the pros package in pixi.lock
+description: Cache PROS downloads for custom build workflows.
 
 inputs:
   lockfile:
-    description: The project's pixi.lock
+    description: Path to the Pixi lockfile.
     required: false
     default: pixi.lock
 

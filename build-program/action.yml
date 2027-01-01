@@ -1,21 +1,21 @@
 name: Build program
-description: Build one registered V5 program and optionally upload its BIN and ELF
+description: Build a V5 program.
 
 inputs:
   program:
-    description: Program key in the project's pixi.toml.
+    description: Program name in pixi.toml.
     required: true
   upload-artifact:
-    description: Upload the program's .bin and .elf as an artifact.
+    description: Upload the BIN and ELF.
     required: false
     default: "true"
 
 outputs:
   bin:
-    description: Path to the BIN relative to the project root.
+    description: Project relative path to the BIN.
     value: ${{ steps.build.outputs.bin }}
   elf:
-    description: Path to the ELF relative to the project root.
+    description: Project relative path to the ELF.
     value: ${{ steps.build.outputs.elf }}
 
 runs:

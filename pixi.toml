@@ -5,11 +5,11 @@ platforms = ["linux-64", "linux-aarch64", "osx-arm64", "win-64"]
 
 [dependencies]
 python = "*"
-actionlint = "1.*"
+actionlint = "*"
 rumdl = "*"
 
 [pypi-dependencies]
-shuck-cli = "==0.2.*"
+shuck-cli = "*"
 
 [tasks]
 format = "rumdl fmt ."

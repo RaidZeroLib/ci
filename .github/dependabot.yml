@@ -3,4 +3,4 @@ updates:
   - package-ecosystem: github-actions
     directories: ['/', '/*']
     schedule:
-      interval: weekly
+      interval: monthly

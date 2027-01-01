@@ -22,7 +22,7 @@ If `XDG_CACHE_HOME` is set and nonempty, PROS uses `$XDG_CACHE_HOME/v5/pros` on 
 ```yaml
 steps:
   - uses: actions/checkout@v7
-  - uses: prefix-dev/setup-pixi@v0.11.3
+  - uses: prefix-dev/setup-pixi@v0.11.4
   - uses: RaidZeroLib/ci/cache-pros@v2
   - run: pixi run -e pros v5-cmake build
 ```

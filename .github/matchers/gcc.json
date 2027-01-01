@@ -4,7 +4,7 @@
       "owner": "gcc",
       "pattern": [
         {
-          "regexp": "^([^:\\s][^:]*):(\\d+):(\\d+):\\s+(?:fatal\\s+)?(error|warning):\\s+(.*)$",
+          "regexp": "^((?:[A-Za-z]:)?[^:\\s][^:]*):(\\d+):(\\d+):\\s+(?:fatal\\s+)?(error|warning):\\s+(.*)$",
           "file": 1,
           "line": 2,
           "column": 3,

@@ -4,7 +4,7 @@ description: Install Pixi and the V5 CLI for custom workflows.
 runs:
   using: composite
   steps:
-    - uses: prefix-dev/setup-pixi@v0.11.3
+    - uses: prefix-dev/setup-pixi@v0.11.4
       if: env.SETUP_V5_DONE != 'true'
       with:
         run-install: false

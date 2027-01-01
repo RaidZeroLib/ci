@@ -2,13 +2,18 @@ name: Build integration
 
 on:
   pull_request:
-    paths:
+    paths: &build_paths
       - 'setup-v5/**'
       - 'build-program/**'
       - 'build-package/**'
       - 'cache-pros/**'
       - '.github/matchers/gcc.json'
       - '.github/workflows/build-integration.yml'
+  push:
+    branches: [main]
+    paths: *build_paths
+  schedule:
+    - cron: '0 0 1 * *'
   workflow_dispatch:
 
 permissions:

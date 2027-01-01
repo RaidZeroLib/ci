@@ -4,15 +4,15 @@ Composable GitHub Actions for V5 projects and libraries built with Pixi.
 
 ## Actions
 
-| Action | Description |
-| --- | --- |
-| [`setup-v5`](setup-v5/README.md) | Install Pixi and the V5 CLI for custom workflows. |
-| [`cache-pros`](cache-pros/README.md) | Cache PROS downloads for custom build workflows. |
-| [`build-program`](build-program/README.md) | Build a V5 program. |
-| [`build-package`](build-package/README.md) | Build and test a recipe's packages. |
-| [`list-artifacts`](list-artifacts/README.md) | List a workflow run's artifacts and identify its pull request. |
-| [`preview-v5`](preview-v5/README.md) | Preview V5 programs and library channels on pull requests. |
-| [`release`](release/README.md) | Tag and make a GitHub release of a recipe's new version. |
+| Action | Description | Target runners |
+| --- | --- | --- |
+| [`setup-v5`](setup-v5/README.md) | Install Pixi and the V5 CLI for custom workflows. | Linux x64/ARM64, macOS ARM64, Windows x64 |
+| [`cache-pros`](cache-pros/README.md) | Cache PROS downloads for custom build workflows. | Linux x64/ARM64, macOS ARM64, Windows x64 |
+| [`build-program`](build-program/README.md) | Build a V5 program. | Linux x64 |
+| [`build-package`](build-package/README.md) | Build and test a recipe's packages. | Linux x64 |
+| [`list-artifacts`](list-artifacts/README.md) | List a workflow run's artifacts and identify its pull request. | Linux x64 |
+| [`preview-v5`](preview-v5/README.md) | Preview V5 programs and library channels on pull requests. | Linux x64 |
+| [`release`](release/README.md) | Tag and make a GitHub release of a recipe's new version. | Linux x64 |
 
 ## Versioning
 

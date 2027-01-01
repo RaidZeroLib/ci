@@ -1,15 +1,17 @@
 [workspace]
 name = "ci"
 channels = ["https://prefix.dev/conda-forge"]
-platforms = ["linux-64"]
+platforms = ["linux-64", "linux-aarch64", "osx-arm64", "win-64"]
 
 [dependencies]
 python = "*"
 actionlint = "1.*"
+rumdl = "*"
 
 [pypi-dependencies]
 shuck-cli = "==0.2.*"
 
 [tasks]
-# shuck checks the shell in workflows and actions, which actionlint does not. S001 is ShellCheck's SC2086, quoting.
-lint = "actionlint && shuck check --extend-select S001 ."
+format = "rumdl fmt ."
+# S001 is ShellCheck's SC2086, quoting.
+lint = "actionlint && shuck check --extend-select S001 . && rumdl check ."

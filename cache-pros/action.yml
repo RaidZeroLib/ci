@@ -1,5 +1,5 @@
 name: Cache PROS
-description: Cache the PROS kernel and LVGL that pros downloads, for the pros version in pixi.lock
+description: Cache PROS kernel and LVGL downloads for the pros package in pixi.lock
 
 inputs:
   lockfile:
@@ -10,18 +10,39 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Find pros in the lockfile
+    - name: Resolve the PROS cache
       id: pros
-      shell: bash
+      shell: python3 {0}
       env:
         LOCKFILE: ${{ inputs.lockfile }}
       run: |
-        key=$({ grep -o '/pros-[0-9][^/]*\.conda' "$LOCKFILE" || true; } | sort -u | sed 's|^/||; s/\.conda$//' | paste -sd+)
-        if [[ -z $key ]]; then
-          echo "$LOCKFILE has no pros, so there is nothing to cache"
-        fi
-        echo "key=$key" >> "$GITHUB_OUTPUT"
-        echo "path=${XDG_CACHE_HOME:-$HOME/.cache}/v5/pros" >> "$GITHUB_OUTPUT"
+        import os
+        import re
+        import sys
+        from pathlib import Path
+
+        lockfile = Path(os.environ["LOCKFILE"])
+        text = lockfile.read_text(encoding="utf-8") if lockfile.is_file() else ""
+        packages = re.findall(r"/(pros-[0-9][^/\s]*)\.conda\b", text)
+        if not packages:
+            print(f"{lockfile} has no pros, so there is nothing to cache")
+            sys.exit(0)
+
+        # Match the download directory in pros-config.cmake.
+        system = os.environ["RUNNER_OS"]
+        if override := os.getenv("XDG_CACHE_HOME"):
+            root = Path(override)
+        elif system == "Windows":
+            root = Path(os.environ["LOCALAPPDATA"])
+        elif system == "macOS":
+            root = Path.home() / "Library" / "Caches"
+        else:
+            root = Path.home() / ".cache"
+
+        key = "+".join(sorted(set(packages)))
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            print(f"path={root / 'v5' / 'pros'}", file=output)
+            print(f"key={key}", file=output)
 
     - if: steps.pros.outputs.key
       uses: actions/cache@v6
